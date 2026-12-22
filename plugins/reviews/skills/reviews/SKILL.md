@@ -70,7 +70,7 @@ In one message, start these together with the mode's own parallel tasks, and wai
   - **REVIEW.md**: anything it asks to check.
 
   It works from the diff and searches for what each check needs (`git grep` for a pattern, a symbol's callers) rather than reading files broadly.
-- **Uncommitted work** (author mode, when the before-`/simplify` snapshot differs from `HEAD^{tree}`, i.e. the author had uncommitted changes or untracked files): the built-in only reviews commits, so run the fallback's line-by-line hunter on `git diff <base>` plus every untracked file (`git ls-files --others --exclude-standard`). `/simplify`'s own edits alone don't trigger it.
+- **Uncommitted work** (author mode, when the working tree has any uncommitted changes or untracked files, `/simplify`'s edits included): the built-in only reviews commits, so run the fallback's line-by-line hunter on `git diff <base>` plus every untracked file (`git ls-files --others --exclude-standard`).
 - **Security.** In author mode, when the base ref is the branch `origin/HEAD` points to, use the built-in `security-review` skill (it takes no target) and convert its report into candidates. Otherwise, and for uncommitted and untracked work, run the security section of [references/fallback-review.md](references/fallback-review.md).
 
 ### 4. Verify
@@ -103,7 +103,7 @@ Nothing leaves the terminal.
    snap() { t=$(mktemp -d); GIT_INDEX_FILE=$t/index git add -A && GIT_INDEX_FILE=$t/index git write-tree; rm -rf "$t"; }
    ```
 
-   `git diff <before> <after>` shows exactly what `/simplify` changed; `git restore --source=<before> -- <files>` undoes edits to existing files, and files it created are undone by deleting them. If `simplify` isn't available, skip this step and say so in one line. Everything after this works on the simplified code.
+   `git diff <before> <after>` shows exactly what `/simplify` changed; `git restore --source=<before> -- <files>` undoes edits to existing files, and files it created are undone by deleting them. If `simplify` isn't available, skip this step and say so in one line. Everything after this works on the simplified code, except the built-in `code-review`, which sees only commits.
 3. **Review** with the pipeline. Start these in the same message as the hunt:
    - **Checks**: the repo's test, build, lint, and typecheck commands from CLAUDE.md, CONTRIBUTING.md, manifests, and CI config. Use check-only forms (`prettier --check`, `ruff check`, `cargo fmt --check`) and skip, by name, anything that would rewrite tracked files. Take `git status --porcelain` before and after, and report any file the checks changed. A failing check doesn't stop the review; when its output names a file `/simplify` changed, say so.
    - **Behavior** (Medium and High): if the repo can run the changed behavior end to end without external services or lasting side effects (no migrations, seeds, servers left running, or writes outside a temp directory), run it and show the output; otherwise skip silently.
