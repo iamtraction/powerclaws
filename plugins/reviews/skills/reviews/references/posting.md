@@ -52,7 +52,7 @@ A finding blocks when it's tagged Important, new or earlier and still open.
 
 From round 4, the body starts with the request to reconsider the approach. Never use `COMMENT` as the verdict. If the PR author is the current user, don't post: GitHub rejects both events on your own PR. If this user already has a `PENDING` review on the PR, say so and stop; GitHub allows only one.
 
-Each comment is the tag in bold, then the change needed, with the failure in a clause if the change doesn't make it obvious. No greeting, summary, praise, or emoji.
+Each comment is the tag in bold, then the change needed, then a short clause saying what goes wrong without it. Always include that clause: the author never sees the terminal report. No greeting, summary, praise, or emoji.
 
 ```
 **Important** Clamp `page_size` to `MAX_PAGE_SIZE`; unbounded, `?page_size=10000000` loads the whole table into memory.
@@ -61,8 +61,8 @@ Each comment is the tag in bold, then the change needed, with the failure in a c
 In the body, each finding starts with its tag and `file:line`. Whenever one comment or the body holds more than one finding, make them a Markdown bullet list, one finding per bullet:
 
 ```
-- **Important** `api/export.py:42` Clamp `page_size` to `MAX_PAGE_SIZE`.
-- **Nit** `api/export.py:88` Rename `count` to `total_bytes`.
+- **Important** `api/export.py:42` Clamp `page_size` to `MAX_PAGE_SIZE`; unbounded, one request can load the whole table into memory.
+- **Nit** `api/export.py:88` Rename `count` to `total_bytes`; it holds a size, not a row count.
 ```
 
 ## Anchoring
