@@ -120,7 +120,7 @@ Nothing leaves the terminal.
 ## Reviewer mode
 
 1. **Find the repo.** Take `owner/repo` and the number from a URL, or `gh repo view --json nameWithOwner -q .nameWithOwner` for a bare number or a branch name. Find the remote whose URL is that repo (`git remote -v`); if there's none, say so and stop. Below, `<remote>` is that remote, and every `gh` call names `owner/repo` explicitly.
-2. **Pin down the change.** In one message, run `gh pr view <n> --repo <owner/repo> --json number,state,title,body,author,baseRefName,headRefOid,files,closingIssuesReferences,url`, `gh pr diff <n> --repo <owner/repo>`, `gh pr checks <n> --repo <owner/repo>`, the history calls in [references/posting.md](references/posting.md), and `git fetch <remote> pull/<n>/head <baseRefName>`.
+2. **Pin down the change.** In one message, run `gh pr view <n> --repo <owner/repo> --json number,state,title,body,author,baseRefName,headRefOid,files,closingIssuesReferences,url`, `gh pr diff <n> --repo <owner/repo>`, `gh pr checks <n> --repo <owner/repo>`, `gh api "repos/<owner/repo>/pulls/<n>/artifacts?commit_oid=all" --paginate -q '.[] | {number, name, commit_oid}'` (GitHub's PR artifacts; if it fails, carry on without them), the history calls in [references/posting.md](references/posting.md), and `git fetch <remote> pull/<n>/head <baseRefName>`.
    - The head is `headRefOid`, the base is its merge base with `<remote>/<baseRefName>`, the diff is `gh pr diff`'s output, and the target is `<base>...<head>`.
    - If `state` isn't `OPEN`, say so and stop unless the user asks to review it anyway.
    - If the author is the current user, say up front that GitHub won't take an approval or change request on your own PR, so the review stays in the terminal.
@@ -142,9 +142,10 @@ Write it from the diff and the code around it, not from the PR's description, an
 - **Before → after**: what behaves differently now.
 - **Flow**: only when the change crosses several components or alters the order things happen in. Plain-text arrows in a code block, with the new or changed parts marked; terminals don't render Mermaid.
 - **PR says**: whether the title and description match the diff, and what they leave out or get wrong. Omit it when they aren't available.
+- **Links**: up to five that help judge the change: its issues (GitHub, Linear, Jira), designs (Figma), docs, previews, and artifacts, taken from the PR's description, comments, closing issues, and artifacts list. Label each with what it is and give the full URL, so the reviewer sees where it goes. An artifact's URL is `<PR url>/artifacts/<number>`; say so when it's tied to a commit other than the head. Leave out badges, CI runs, and links bots add about themselves. Don't open them for the brief. Omit the section when there are none.
 - **Read yourself**: the two or three places that most need a person's judgment, as `file:lines` with the question to answer there. The reviewer should read these even if the review finds nothing in them.
 
-At Low, give only **What it does**, plus **PR says** if there's a mismatch. When this user has reviewed the PR before, cover only what changed since the last reviewed commit, or the whole change if that commit is gone.
+At Low, give only **What it does** and **Links**, plus **PR says** if there's a mismatch. When this user has reviewed the PR before, cover only what changed since the last reviewed commit, or the whole change if that commit is gone.
 
 ````
 **What it does**
@@ -165,6 +166,12 @@ POST /export → ExportJob (new) → S3 → email link (new)
 **PR says**
 
 Matches the diff, but doesn't mention the retries.
+
+**Links**
+
+- Linear ENG-412: https://linear.app/acme/issue/ENG-412
+- Figma, export dialog: https://www.figma.com/design/abc123/Exports
+- Artifact, before/after screenshots (older commit): https://github.com/acme/app/pull/128/artifacts/2
 
 **Read yourself**
 

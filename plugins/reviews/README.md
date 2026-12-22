@@ -18,7 +18,7 @@ A Claude Code plugin that reviews a change before you open a PR, and reviews Git
 |------|-------------|
 | Context | Reads `CLAUDE.md`, `REVIEW.md`, and the change's stated intent |
 | Risk tier | Low, Medium, or High, judged from the diff. CI configuration and paths `REVIEW.md` marks sensitive are never Low |
-| Brief | On someone else's PR: what the change does, its flow when that helps, whether the PR description matches, and the places to read yourself. Checked against the code and shown at the top of the final report. The places to read come up again before you post |
+| Brief | On someone else's PR: what the change does, its flow when that helps, whether the PR description matches, links to its issues, designs, and artifacts, and the places to read yourself. Checked against the code and shown at the top of the final report. The places to read come up again before you post |
 | Hunt | Runs in parallel: the built-in `/code-review` at the tier's depth, a pass for intent, other instances of the same bug, stale `CLAUDE.md` lines, and broken design guidelines or PR rules, and a security pass |
 | Verify | Two agents check each finding independently; a third breaks ties. A finding survives with two of three votes. Formatting and refactor-only suggestions are dropped |
 | Tag | **Important**, **Nit**, or **Pre-existing** (there before the change). PR title and description problems are Nits, and only when they break a written rule of the repo |
