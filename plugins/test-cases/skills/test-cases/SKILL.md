@@ -82,7 +82,7 @@ The process for reviewing, cleaning up, or pruning existing tests. The rules abo
 
 ### Scope
 
-Agree on a scope with the user: a file, a directory, a pattern (e.g. "tests that grep source"), or a whole module or subsystem. If the scope is bigger than one reviewable change, you'll work through it in batches (see Landing).
+Take the scope from the request: a file, a directory, a pattern (e.g. "tests that grep source"), or a whole module or subsystem. Ask only if the request doesn't give one. If the scope is bigger than one reviewable change, you'll work through it in batches (see Landing).
 
 ### Discovery (read-only)
 
