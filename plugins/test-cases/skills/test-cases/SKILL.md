@@ -92,7 +92,7 @@ Make no edits during discovery. For a large codebase, split it into lanes and ru
 
 Before judging, read: the whole test; the production code it targets, with its callers and callees; sibling implementations; overlapping tests; how CI runs it; and the git history of both (`git log -p`, `git blame`). If the test claims to verify a dependency's behavior, check the dependency's source or types directly.
 
-If a test you'd keep fails on the current baseline, treat it as a possible product bug: reproduce it and fix the code rather than deleting the test.
+If a test you'd keep fails on the current baseline, treat it as a possible product bug: reproduce it, then report it and propose the fix. Don't delete the test, and don't change production code until the user agrees.
 
 ### Evidence
 
