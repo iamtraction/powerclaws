@@ -68,6 +68,7 @@ In one message, start these together with the mode's own parallel tasks, and wai
   - **Class of bug**: other instances of each bug pattern in the changed code and its neighbors.
   - **Stale instructions**: lines in CLAUDE.md or REVIEW.md the change makes untrue.
   - **REVIEW.md**: anything it asks to check.
+  - **UI**: if the change touches UI and the repo has written design guidelines, violations of them, quoting the guideline.
   - **PR rules** (reviewer mode): whether the title and description follow the repo's written rules (CLAUDE.md, CONTRIBUTING.md, the PR template), quoting the rule.
   - **Brief**: check each statement in it against the code, and return a correction with `file:line` for any that's wrong or misleading. Corrections fix the brief; they aren't candidates.
 
@@ -94,7 +95,7 @@ Then drop formatting and refactor-only suggestions (keep defects that mislead a 
 
 Some findings aren't plain bugs:
 
-- **A broken CLAUDE.md rule** is Important when it causes real harm, otherwise a Nit.
+- **A broken CLAUDE.md rule or design guideline** is Important when it causes real harm, otherwise a Nit.
 - **The PR's title or description** is a Nit when it breaks a written rule of the repo. Without one, don't report them; an incomplete or outdated description belongs in the brief's **PR says**.
 - **Code that doesn't do what the PR itself says** (or its commit messages, in author mode) is judged as a defect. Differing from a linked issue or design isn't a finding on its own, since implementations drift from both on purpose.
 
@@ -115,7 +116,6 @@ Nothing leaves the terminal.
 3. **Review** with the pipeline. Start these in the same message as the hunt:
    - **Checks**: the repo's test, build, lint, and typecheck commands from CLAUDE.md, CONTRIBUTING.md, manifests, and CI config. Use check-only forms (`prettier --check`, `ruff check`, `cargo fmt --check`) and skip, by name, anything that would rewrite tracked files. Take `git status --porcelain` before and after, and report any file the checks changed. A failing check doesn't stop the review; when its output names a file `/simplify` changed, say so.
    - **Behavior** (Medium and High): if the repo can run the changed behavior end to end without external services or lasting side effects (no migrations, seeds, servers left running, or writes outside a temp directory), run it and show the output; otherwise skip silently.
-   - **UI**: if the change touches UI and the repo has design guidelines, check against them.
 
 ## Reviewer mode
 
@@ -194,6 +194,6 @@ Then, omitting empty sections:
    > **[Important] `api/export.py:42`** `page_size` comes straight from the query string with no upper bound, so `?page_size=10000000` loads the whole table into memory. Change: clamp it to `MAX_PAGE_SIZE`.
 6. **Earlier findings** (reviewer mode): each one still open, and each thread you'd resolve or reopen, with why.
 7. **Checks run** (author mode): each command with a one-line result.
-8. **Behavior**, **UI** (author mode).
+8. **Behavior** (author mode).
 
 Say what's wrong, not how it was found. No praise or narration, and no PR summary beyond the brief.
