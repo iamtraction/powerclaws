@@ -1,6 +1,6 @@
 {
   "name": "test-cases",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A quality bar for your tests. Stops low-value tests at write time and prunes the ones you already have, in any language or framework.",
   "author": {
     "name": "iamtraction"
