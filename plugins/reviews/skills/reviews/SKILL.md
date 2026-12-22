@@ -63,11 +63,12 @@ Before hunting, print one line with the tier and what will run, e.g. `Tier: Medi
 In one message, start these together with the mode's own parallel tasks, and wait for all of them:
 
 - **The built-in `code-review` skill**, through the Skill tool, with the level first: `<level> --include-nits --include-pre-existing <target>`. Without those two flags it leaves out the findings step 5 tags Nit and Pre-existing. Never pass `--comment` or `--fix`. Convert what it returns into candidates (`file`, `line`, `summary`, `failure_scenario`). If it's unavailable or fails, or the mode says to skip it, run the hunt in [references/fallback-review.md](references/fallback-review.md) at the same level instead, and say so in one line.
-- **One subagent for what the built-in doesn't cover**, given the stated intent and the CLAUDE.md and REVIEW.md text:
+- **One subagent for what the built-in doesn't cover**, given the stated intent, the CLAUDE.md and REVIEW.md text, and the draft [brief](#brief) when there is one:
   - **Intent**: does the change do what it says, and fit the system?
   - **Class of bug**: other instances of each bug pattern in the changed code and its neighbors.
   - **Stale instructions**: lines in CLAUDE.md or REVIEW.md the change makes untrue.
   - **REVIEW.md**: anything it asks to check.
+  - **Brief**: check each statement in it against the code, and return a correction with `file:line` for any that's wrong or misleading. Corrections fix the brief; they aren't candidates.
 
   It works from the diff and searches for what each check needs (`git grep` for a pattern, a symbol's callers) rather than reading files broadly.
 - **Uncommitted work** (author mode, when the working tree has any uncommitted changes or untracked files, `/simplify`'s edits included): the built-in only reviews commits, so run the fallback's line-by-line hunter on `git diff <base>` plus every untracked file (`git ls-files --others --exclude-standard`).
@@ -121,8 +122,48 @@ Nothing leaves the terminal.
    - Ask the author to step back and reconsider the approach: open the report with it, and put it first in the review body when posting.
    - Review only what changed since the last reviewed commit: the hunters and verifiers get `git diff <last reviewed commit> <head>` limited to the PR's files, and the target becomes `<last reviewed commit>..<head>`. Pre-existing is still judged against the PR's base, not the last reviewed commit.
    - If that commit is gone (force-pushed), review the whole change and say why.
-4. **Review** with the pipeline. In parallel with the hunt, check this user's earlier findings as [references/posting.md](references/posting.md) describes. Leave out findings already raised on the PR. The tier stays in the terminal.
+4. **Review** with the pipeline, drafting the [brief](#brief) before the hunt. In parallel with the hunt, check this user's earlier findings as [references/posting.md](references/posting.md) describes. Leave out findings already raised on the PR. The tier and the brief stay in the terminal.
 5. **Post only when asked**, following [references/posting.md](references/posting.md).
+
+## Brief
+
+Reviewer mode only, and not when the PR's author is the current user. The approval goes out under the reviewer's name, so give them enough to understand the change and know where to look. Draft it before the hunt, in the prompt of the subagent that checks it, and don't print it yet. Show it once, in the final report, with that subagent's corrections applied. Never post it.
+
+Write it from the diff and the code around it, not from the PR's description, and cite `file:line` for each change in behavior so the reviewer can check it. Leave out suspected bugs; those go through the hunt and verification. Put each title in bold on its own line, with its content below it.
+
+- **What it does**: one or two sentences, in terms of behavior rather than files.
+- **Before → after**: what behaves differently now.
+- **Flow**: only when the change crosses several components or alters the order things happen in. Plain-text arrows in a code block, with the new or changed parts marked; terminals don't render Mermaid.
+- **PR says**: whether the title and description match the diff, and what they leave out or get wrong. Omit it when they aren't available.
+- **Read yourself**: the two or three places that most need a person's judgment, as `file:lines` with the question to answer there. The reviewer should read these even if the review finds nothing in them.
+
+At Low, give only **What it does**, plus **PR says** if there's a mismatch. When this user has reviewed the PR before, cover only what changed since the last reviewed commit, or the whole change if that commit is gone.
+
+````
+**What it does**
+
+Adds CSV export for reports, sent as an email link.
+
+**Before → after**
+
+Exports ran inside the request and timed out on large reports. They now run in a background job (`api/export.py:31`, `jobs/export.py:40`).
+
+**Flow**
+
+```
+POST /export → ExportJob (new) → S3 → email link (new)
+                 └ retries 3x (new)
+```
+
+**PR says**
+
+Matches the diff, but doesn't mention the retries.
+
+**Read yourself**
+
+- `jobs/export.py:40-85` Is it safe to run this twice? A retry repeats the upload and the email.
+- `api/export.py:22` Should everyone who can view a report be able to export it?
+````
 
 ## Output
 
@@ -138,13 +179,14 @@ Open with one line: failing checks (author mode) or failing CI checks (reviewer 
 Then, omitting empty sections:
 
 1. **Round notice** (round 4 on).
-2. **Simplified** (author mode): each file `/simplify` changed or created, with a one-line summary, and the commands to see and undo its changes.
-3. **Failing checks**: each command with its trimmed output.
-4. **Findings**: one short paragraph each, with the tag and location in bold, what goes wrong with a concrete input, and the change needed. List other instances of the same class of bug under it. A finding about the change as a whole, such as a mismatch with its stated intent, cites the files it rests on instead of one line.
+2. **Brief** (reviewer mode, when there is one).
+3. **Simplified** (author mode): each file `/simplify` changed or created, with a one-line summary, and the commands to see and undo its changes.
+4. **Failing checks**: each command with its trimmed output.
+5. **Findings**: one short paragraph each, with the tag and location in bold, what goes wrong with a concrete input, and the change needed. List other instances of the same class of bug under it. A finding about the change as a whole, such as a mismatch with its stated intent, cites the files it rests on instead of one line.
 
    > **[Important] `api/export.py:42`** `page_size` comes straight from the query string with no upper bound, so `?page_size=10000000` loads the whole table into memory. Change: clamp it to `MAX_PAGE_SIZE`.
-5. **Earlier findings** (reviewer mode): each one still open, and each thread you'd resolve or reopen, with why.
-6. **Checks run** (author mode): each command with a one-line result.
-7. **Behavior**, **UI** (author mode).
+6. **Earlier findings** (reviewer mode): each one still open, and each thread you'd resolve or reopen, with why.
+7. **Checks run** (author mode): each command with a one-line result.
+8. **Behavior**, **UI** (author mode).
 
-Say what's wrong, not how it was found. No praise, PR summary, or narration.
+Say what's wrong, not how it was found. No praise or narration, and no PR summary beyond the brief.

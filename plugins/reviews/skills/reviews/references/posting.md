@@ -78,7 +78,7 @@ A finding anchors inline only when its line is on the head side of a diff hunk (
 ## Sending
 
 1. Re-read `headRefOid`. If it moved since the review ran, say so and ask whether to re-review the new head; don't post findings about the old one.
-2. Show the user the event, each inline comment with its anchor, the body, and every thread you plan to resolve, reopen, or reply to. Send only after a yes.
+2. Show the user the event, each inline comment with its anchor, the body, and every thread you plan to resolve, reopen, or reply to. If the brief had **Read yourself** places, list them again just above the question and say the review doesn't replace reading them. Send only after a yes.
 3. Write the payload to a temp file outside the repo and send it as one review:
 
    ```

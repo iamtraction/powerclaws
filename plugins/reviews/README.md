@@ -18,6 +18,7 @@ A Claude Code plugin that reviews a change before you open a PR, and reviews Git
 |------|-------------|
 | Context | Reads `CLAUDE.md`, `REVIEW.md`, and the change's stated intent |
 | Risk tier | Low, Medium, or High, judged from the diff. CI configuration and paths `REVIEW.md` marks sensitive are never Low |
+| Brief | On someone else's PR: what the change does, its flow when that helps, whether the PR description matches, and the places to read yourself. Checked against the code and shown at the top of the final report. The places to read come up again before you post |
 | Hunt | Runs in parallel: the built-in `/code-review` at the tier's depth, a pass for intent, other instances of the same bug, and stale `CLAUDE.md` lines, and a security pass |
 | Verify | Two agents check each finding independently; a third breaks ties. A finding survives with two of three votes. Formatting and refactor-only suggestions are dropped |
 | Tag | **Important**, **Nit**, or **Pre-existing** (there before the change) |
@@ -40,7 +41,7 @@ On later rounds of a PR, it:
 | Only Nits or Pre-existing | **Approve**, findings inline |
 | Any Important, new or still open from an earlier round | **Request changes**, new findings inline |
 
-Findings that can't be placed on a line go in the review body. The tier is never posted. You see exactly what will be posted, including thread changes, and nothing is sent without your yes.
+Findings that can't be placed on a line go in the review body. The tier and the brief are never posted. You see exactly what will be posted, including thread changes, and nothing is sent without your yes.
 
 Posting needs the [GitHub CLI](https://cli.github.com/). GitHub doesn't allow approving or requesting changes on your own PR, so those reviews stay in the terminal.
 
