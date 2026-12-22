@@ -86,7 +86,7 @@ Then drop formatting and refactor-only suggestions (keep defects that mislead a 
 
 ### 5. Tag and rank
 
-- **Pre-existing**: the defective line isn't an added (`+`) line in the diff, even if this change exposes it.
+- **Pre-existing**: the defect was already there at the base, even if this change exposes it. A problem this change causes in a line it didn't touch, such as a caller it breaks or docs it makes wrong, is Important or Nit.
 - **Important**: any other real defect, security findings included.
 - **Nit**: real but minor, such as a docs typo or a misleading name. Keep at most 5, or REVIEW.md's cap.
 
@@ -119,7 +119,7 @@ Nothing leaves the terminal.
    - **Without `gh`** (missing or signed out): fetch `pull/<n>/head` instead; the head is `FETCH_HEAD`, the base its merge base with `<remote>/HEAD`, and the target `<base>...<head>`. Say in one line that the PR's real base may differ and that posting, stated intent, CI status, rounds, and earlier findings are unavailable. If the fetch fails, stop with the reason.
 3. **Rounds**, from the history. From round 4:
    - Ask the author to step back and reconsider the approach: open the report with it, and put it first in the review body when posting.
-   - Review only what changed since the last reviewed commit: the hunters and verifiers get `git diff <last reviewed commit> <head>` limited to the PR's files, and the target becomes `<last reviewed commit>..<head>`. Pre-existing is still judged against the full diff.
+   - Review only what changed since the last reviewed commit: the hunters and verifiers get `git diff <last reviewed commit> <head>` limited to the PR's files, and the target becomes `<last reviewed commit>..<head>`. Pre-existing is still judged against the PR's base, not the last reviewed commit.
    - If that commit is gone (force-pushed), review the whole change and say why.
 4. **Review** with the pipeline. In parallel with the hunt, check this user's earlier findings as [references/posting.md](references/posting.md) describes. Leave out findings already raised on the PR. The tier stays in the terminal.
 5. **Post only when asked**, following [references/posting.md](references/posting.md).
