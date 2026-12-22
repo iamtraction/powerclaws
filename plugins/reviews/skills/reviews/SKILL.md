@@ -62,7 +62,7 @@ Before hunting, print one line with the tier and what will run, e.g. `Tier: Medi
 
 In one message, start these together with the mode's own parallel tasks, and wait for all of them:
 
-- **The built-in `code-review` skill**, through the Skill tool, with the level first: `<level> <target>`. Never pass `--comment` or `--fix`. Convert what it returns into candidates (`file`, `line`, `summary`, `failure_scenario`). If it's unavailable or fails, or the mode says to skip it, run the hunt in [references/fallback-review.md](references/fallback-review.md) at the same level instead, and say so in one line.
+- **The built-in `code-review` skill**, through the Skill tool, with the level first: `<level> --include-nits --include-pre-existing <target>`. Without those two flags it leaves out the findings step 5 tags Nit and Pre-existing. Never pass `--comment` or `--fix`. Convert what it returns into candidates (`file`, `line`, `summary`, `failure_scenario`). If it's unavailable or fails, or the mode says to skip it, run the hunt in [references/fallback-review.md](references/fallback-review.md) at the same level instead, and say so in one line.
 - **One subagent for what the built-in doesn't cover**, given the stated intent and the CLAUDE.md and REVIEW.md text:
   - **Intent**: does the change do what it says, and fit the system?
   - **Class of bug**: other instances of each bug pattern in the changed code and its neighbors.
