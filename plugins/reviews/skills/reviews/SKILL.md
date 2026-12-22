@@ -68,6 +68,7 @@ In one message, start these together with the mode's own parallel tasks, and wai
   - **Class of bug**: other instances of each bug pattern in the changed code and its neighbors.
   - **Stale instructions**: lines in CLAUDE.md or REVIEW.md the change makes untrue.
   - **REVIEW.md**: anything it asks to check.
+  - **PR rules** (reviewer mode): whether the title and description follow the repo's written rules (CLAUDE.md, CONTRIBUTING.md, the PR template), quoting the rule.
   - **Brief**: check each statement in it against the code, and return a correction with `file:line` for any that's wrong or misleading. Corrections fix the brief; they aren't candidates.
 
   It works from the diff and searches for what each check needs (`git grep` for a pattern, a symbol's callers) rather than reading files broadly.
@@ -90,6 +91,12 @@ Then drop formatting and refactor-only suggestions (keep defects that mislead a 
 - **Pre-existing**: the defect was already there at the base, even if this change exposes it. A problem this change causes in a line it didn't touch, such as a caller it breaks or docs it makes wrong, is Important or Nit.
 - **Important**: any other real defect, security findings included.
 - **Nit**: real but minor, such as a docs typo or a misleading name. Keep at most 5, or REVIEW.md's cap.
+
+Some findings aren't plain bugs:
+
+- **A broken CLAUDE.md rule** is Important when it causes real harm, otherwise a Nit.
+- **The PR's title or description** is a Nit when it breaks a written rule of the repo. Without one, don't report them; an incomplete or outdated description belongs in the brief's **PR says**.
+- **Code that doesn't do what the PR itself says** (or its commit messages, in author mode) is judged as a defect. Differing from a linked issue or design isn't a finding on its own, since implementations drift from both on purpose.
 
 Order Important, Pre-existing, Nit; within each, most severe first.
 
