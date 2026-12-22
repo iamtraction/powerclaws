@@ -58,7 +58,12 @@ Each comment is the tag in bold, then the change needed, with the failure in a c
 **Important** Clamp `page_size` to `MAX_PAGE_SIZE`; unbounded, `?page_size=10000000` loads the whole table into memory.
 ```
 
-In the body, one finding per line, each prefixed with its tag and `file:line`.
+In the body, each finding starts with its tag and `file:line`. Whenever one comment or the body holds more than one finding, make them a Markdown bullet list, one finding per bullet:
+
+```
+- **Important** `api/export.py:42` Clamp `page_size` to `MAX_PAGE_SIZE`.
+- **Nit** `api/export.py:88` Rename `count` to `total_bytes`.
+```
 
 ## Anchoring
 
